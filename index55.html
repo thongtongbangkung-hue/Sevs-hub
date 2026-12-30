@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E5FD9">
+<title>ศูนย์รวมลิงก์ช่าง</title>
+<meta name="claude:search" content="หน้า Hub รวมลิงก์เครื่องมือสำหรับช่าง EV สถานีสลับแบต แตะปุ่มเพื่อเปิดเว็บเก็บหน่วยไฟ แดชบอร์ดชั่วโมงช่าง และ Digital Twin ตู้ชาร์จ จากมือถือ หน้าตาเหมือนแผงควบคุม ปุ่มใหญ่กดง่าย บอกว่าลิงก์ไหนต้องล็อกอิน เป็นหน้ารวมลิงก์ (launcher/portal)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#E4E9ED;
+    --panel:#FFFFFF;
+    --ink:#15212D;
+    --muted:#5E6E7C;
+    --faint:#8A99A6;
+    --line:#D3DBE2;
+    --line-soft:#E7ECF1;
+    --volt:#0E5FD9;
+    --volt-ink:#0A49A8;
+    --hazard:#B4790A;
+    --hazard-bg:#FBEFD2;
+    --ok:#1F7A4D;
+    --ok-bg:#DBF0E4;
+    --cat-rec:#0E5FD9;
+    --cat-rep:#0E8F86;
+    --cat-eqp:#6A4FC9;
+    --cat-idle:#AEB9C3;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    font-family:'IBM Plex Sans Thai',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    min-height:100dvh;
+    padding:
+      calc(env(safe-area-inset-top) + 22px)
+      18px
+      calc(env(safe-area-inset-bottom) + 30px);
+    display:flex;justify-content:center;
+  }
+  .wrap{width:100%;max-width:520px;}
+
+  /* ---- masthead ---- */
+  .top{display:flex;align-items:flex-start;gap:14px;margin-bottom:4px;}
+  .mark{
+    flex:0 0 auto;width:46px;height:46px;border-radius:12px;
+    background:var(--volt);color:#fff;display:grid;place-items:center;
+    box-shadow:0 2px 0 var(--volt-ink);
+  }
+  .mark svg{width:26px;height:26px;}
+  .head-txt{padding-top:1px;}
+  h1{font-size:23px;font-weight:600;letter-spacing:-.2px;line-height:1.15;}
+  .sub{font-size:13.5px;color:var(--muted);font-weight:400;margin-top:3px;}
+  .clock{
+    margin-top:16px;display:flex;align-items:center;gap:8px;
+    font-size:13px;color:var(--muted);font-weight:400;
+    padding-bottom:16px;border-bottom:1px solid var(--line);
+  }
+  .clock .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);
+    box-shadow:0 0 0 3px var(--ok-bg);}
+  .clock b{font-weight:500;color:var(--ink);}
+
+  /* ---- panel list ---- */
+  .panel{
+    margin-top:18px;background:var(--panel);
+    border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .row{
+    display:flex;align-items:center;gap:13px;
+    padding:15px 15px 15px 0;text-decoration:none;color:inherit;
+    position:relative;min-height:74px;
+    transition:background .14s ease;
+  }
+  .row + .row{border-top:1px solid var(--line-soft);}
+  .row:active{background:#F1F5F9;}
+  .row:focus-visible{outline:3px solid var(--volt);outline-offset:-3px;}
+  .stripe{flex:0 0 5px;align-self:stretch;background:var(--cat-idle);}
+  .row[data-cat="rec"] .stripe{background:var(--cat-rec);}
+  .row[data-cat="rep"] .stripe{background:var(--cat-rep);}
+  .row[data-cat="eqp"] .stripe{background:var(--cat-eqp);}
+  .ico{
+    flex:0 0 auto;width:42px;height:42px;border-radius:11px;
+    display:grid;place-items:center;color:#fff;
+  }
+  .row[data-cat="rec"] .ico{background:var(--cat-rec);}
+  .row[data-cat="rep"] .ico{background:var(--cat-rep);}
+  .row[data-cat="eqp"] .ico{background:var(--cat-eqp);}
+  .ico svg{width:23px;height:23px;}
+  .body{flex:1 1 auto;min-width:0;}
+  .title{font-size:16.5px;font-weight:600;letter-spacing:-.1px;}
+  .desc{font-size:13px;color:var(--muted);margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .meta{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap;}
+  .host{font-size:11.5px;color:var(--faint);}
+  .tag{
+    font-size:11px;font-weight:500;padding:2px 8px;border-radius:999px;
+    line-height:1.4;
+  }
+  .tag.open{background:var(--ok-bg);color:var(--ok);}
+  .tag.login{background:var(--hazard-bg);color:var(--hazard);}
+  .tag.wait{background:#EDF1F5;color:var(--muted);}
+  .row.pending{cursor:default;}
+  .row.pending .ico{opacity:.92;}
+  .chev{flex:0 0 auto;color:var(--faint);margin-right:2px;}
+  .chev svg{width:19px;height:19px;display:block;}
+
+  /* ---- empty slot ---- */
+  .row.idle{min-height:64px;}
+  .row.idle .title{color:var(--faint);font-weight:500;}
+  .slot-ico{
+    flex:0 0 auto;width:42px;height:42px;border-radius:11px;
+    border:1.5px dashed var(--line);color:var(--faint);
+    display:grid;place-items:center;
+  }
+  .slot-ico svg{width:21px;height:21px;}
+
+  /* ---- footer ---- */
+  .foot{margin-top:16px;padding:0 4px;}
+  .hint{
+    display:flex;gap:10px;align-items:flex-start;
+    font-size:12.5px;color:var(--muted);line-height:1.55;
+  }
+  .hint svg{flex:0 0 auto;width:16px;height:16px;margin-top:2px;color:var(--faint);}
+  .note{
+    margin-top:14px;font-size:11.5px;color:var(--faint);
+    text-align:center;letter-spacing:.1px;
+  }
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 2 L5 14 h6 l-1 8 L18 10 h-6 z" fill="currentColor" stroke="none"/>
+      </svg>
+    </div>
+    <div class="head-txt">
+      <h1>ศูนย์รวมลิงก์ช่าง</h1>
+      <div class="sub">สถานีสลับแบต · ทีม EV — แตะเพื่อเปิดเครื่องมือ</div>
+    </div>
+  </div>
+
+  <div class="clock">
+    <span class="dot" aria-hidden="true"></span>
+    <span id="now"><b>—</b></span>
+  </div>
+
+  <div class="panel">
+
+    <a class="row" data-cat="rec" href="https://pmcharger.vercel.app/" target="_blank" rel="noopener">
+      <span class="stripe" aria-hidden="true"></span>
+      <span class="ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3a4 4 0 0 0 5.2 5.2l-3-3 1.8-1.8 3 3a4 4 0 0 1-5.3 5.3l-7 7a2.1 2.1 0 0 1-3-3l7-7a4 4 0 0 1 5.3-5.3l-3 3 1 1 3-3Z"/>
+        </svg>
+      </span>
+      <span class="body">
+        <span class="title">PM</span>
+        <span class="desc">แผนและบันทึกงานบำรุงรักษาตามรอบ</span>
+        <span class="meta">
+          <span class="tag open">เปิดได้เลย</span>
+          <span class="host">pmcharger.vercel.app</span>
+        </span>
+      </span>
+      <span class="chev" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </span>
+    </a>
+
+    <a class="row" data-cat="rep" href="https://nps-tool-inventory.vercel.app/#items" target="_blank" rel="noopener">
+      <span class="stripe" aria-hidden="true"></span>
+      <span class="ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m7.5 4.3 9 5.1"/>
+          <path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+          <path d="M3.3 7 12 12l8.7-5"/>
+          <path d="M12 22V12"/>
+        </svg>
+      </span>
+      <span class="body">
+        <span class="title">คลังอุปกรณ์</span>
+        <span class="desc">เช็กสต็อก / เบิกอะไหล่ในคลัง</span>
+        <span class="meta">
+          <span class="tag open">เปิดได้เลย</span>
+          <span class="host">nps-tool-inventory.vercel.app</span>
+        </span>
+      </span>
+      <span class="chev" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </span>
+    </a>
+
+    <a class="row" data-cat="eqp" href="https://evmaintenance-web.vercel.app/" target="_blank" rel="noopener">
+      <span class="stripe" aria-hidden="true"></span>
+      <span class="ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v5h5"/>
+          <path d="M3 8a9 9 0 1 0 3-5.7"/>
+          <path d="M12 7v5l3.5 2"/>
+        </svg>
+      </span>
+      <span class="body">
+        <span class="title">ประวัติการซ่อม &amp; SD</span>
+        <span class="desc">บันทึกงานซ่อม และประวัติงาน Shutdown</span>
+        <span class="meta">
+          <span class="tag open">เปิดได้เลย</span>
+          <span class="host">evmaintenance-web.vercel.app</span>
+        </span>
+      </span>
+      <span class="chev" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </span>
+    </a>
+
+    <div class="row idle">
+      <span class="stripe" aria-hidden="true"></span>
+      <span class="slot-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      </span>
+      <span class="body">
+        <span class="title">เพิ่มได้อีก (ปุ่มที่ 4)</span>
+        <span class="desc">มีลิงก์อื่นก็ส่งมาเพิ่มได้</span>
+      </span>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    <div class="hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 21h16"/></svg>
+      <span>แตะปุ่มแชร์ของเบราว์เซอร์ แล้วเลือก <b>“เพิ่มไปยังหน้าจอโฮม”</b> จะใช้หน้านี้เหมือนแอปได้เลย</span>
+    </div>
+    <div class="note">ทั้ง 3 ปุ่มเปิดได้เลยไม่ต้องล็อกอิน · มีลิงก์เพิ่มส่งมาได้</div>
+  </div>
+
+</div>
+
+<script>
+  (function(){
+    var el=document.getElementById('now');
+    var days=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+    var mon=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    function p(n){return n<10?'0'+n:''+n;}
+    function tick(){
+      var d=new Date();
+      var dateStr='วัน'+days[d.getDay()]+' '+d.getDate()+' '+mon[d.getMonth()]+' '+(d.getFullYear()+543);
+      var timeStr=p(d.getHours())+':'+p(d.getMinutes());
+      el.innerHTML='<b>'+dateStr+'</b> · '+timeStr+' น.';
+    }
+    tick();setInterval(tick,10000);
+  })();
+</script>
+</body>
+</html>
